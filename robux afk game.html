@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Animated Robux AFK Game</title>
+  <style>
+    body { background:#111; color:white; text-align:center; font-family:sans-serif; overflow:hidden; }
+    h1 { margin-top:20px; }
+    #warning { background:red; color:white; padding:10px; font-size:18px; font-weight:bold; border-radius:5px; margin:10px auto; width:80%; }
+    button { padding:12px 20px; margin:8px; font-size:16px; cursor:pointer; border-radius:10px; transition:0.2s; }
+    button:hover { transform: scale(1.1); box-shadow:0 0 10px gold; }
+    #stats { font-size:20px; margin-top:10px; }
+    #coinsContainer { position:absolute; top:0; left:0; width:100%; height:100%; pointer-events:none; }
+    .coin { width:30px; height:30px; border-radius:50%; background:gold; position:absolute; animation:floatUp 2s linear forwards; }
+    @keyframes floatUp { 0%{opacity:1; transform:translateY(0);} 100%{opacity:0; transform:translateY(-100px);} }
+    .burst { width:10px; height:10px; position:absolute; border-radius:50%; background:gold; animation:burstAnim 0.5s linear forwards; }
+    @keyframes burstAnim { 0%{opacity:1; transform:translate(0,0);} 100%{opacity:0; transform:translate(var(--x), var(--y));} }
+  </style>
+</head>
+<body>
+
+<div id="warning">⚠️ This is a FAKE Robux game. No real Robux are given. For fun only! ⚠️</div>
+
+<h1>💎 Animated Robux AFK Game</h1>
+
+<div id="stats">
+  Robux: <span id="points">0</span><br>
+  Robux/sec: <span id="rate">1</span><br>
+  Prestige Level: <span id="prestige">0</span>
+</div>
+
+<button id="clickBtn">Click for Robux +1</button><br>
+
+<button id="upgrade1">Upgrade 1 (+1/sec) - Cost: 10 Robux</button>
+<button id="upgrade2">Upgrade 2 (+5/sec) - Cost: 50 Robux</button>
+<button id="upgrade3">Upgrade 3 (+20/sec) - Cost: 200 Robux</button><br>
+
+<button id="prestigeBtn">Prestige (Reset for x2 multiplier) - Cost: 500 Robux</button>
+
+<div id="coinsContainer"></div>
+
+<script>
+let points = 0;
+let rate = 1;
+let prestigeLevel = 0;
+const multiplier = ()=> 1 + prestigeLevel;
+const pointsSpan = document.getElementById('points');
+const rateSpan = document.getElementById('rate');
+const prestigeSpan = document.getElementById('prestige');
+const coinsContainer = document.getElementById('coinsContainer');
+
+// Update UI
+function updateUI(){
+  pointsSpan.textContent = points.toFixed(0);
+  rateSpan.textContent = rate * multiplier();
+  prestigeSpan.textContent = prestigeLevel;
+}
+
+// Floating coin animation
+function spawnCoin(x=window.innerWidth/2, y=window.innerHeight/2){
+  const coin = document.createElement('div');
+  coin.className='coin';
+  coin.style.left = (x + Math.random()*60-30)+'px';
+  coin.style.top = (y + Math.random()*60-30)+'px';
+  coinsContainer.appendChild(coin);
+  setTimeout(()=>coinsContainer.removeChild(coin),2000);
+}
+
+// Prestige particle burst
+function prestigeBurst(){
+  for(let i=0;i<30;i++){
+    const burst = document.createElement('div');
+    burst.className='burst';
+    const angle = Math.random()*2*Math.PI;
+    const distance = Math.random()*100;
+    burst.style.setProperty('--x', `${Math.cos(angle)*distance}px`);
+    burst.style.setProperty('--y', `${Math.sin(angle)*distance}px`);
+    burst.style.left = window.innerWidth/2 + 'px';
+    burst.style.top = window.innerHeight/2 + 'px';
+    coinsContainer.appendChild(burst);
+    setTimeout(()=>coinsContainer.removeChild(burst),500);
+  }
+}
+
+// Auto points every second
+setInterval(()=>{
+  points += rate * multiplier();
+  spawnCoin();
+  updateUI();
+}, 1000);
+
+// Click button
+document.getElementById('clickBtn').addEventListener('click', (e)=>{
+  points += 1 * multiplier();
+  spawnCoin(e.clientX, e.clientY);
+  updateUI();
+});
+
+// Upgrades
+document.getElementById('upgrade1').addEventListener('click', ()=>{
+  if(points>=10){ points-=10; rate+=1; spawnCoin(); updateUI(); } else alert('Not enough Robux!');
+});
+document.getElementById('upgrade2').addEventListener('click', ()=>{
+  if(points>=50){ points-=50; rate+=5; spawnCoin(); updateUI(); } else alert('Not enough Robux!');
+});
+document.getElementById('upgrade3').addEventListener('click', ()=>{
+  if(points>=200){ points-=200; rate+=20; spawnCoin(); updateUI(); } else alert('Not enough Robux!');
+});
+
+// Prestige system
+document.getElementById('prestigeBtn').addEventListener('click', ()=>{
+  if(points>=500){
+    points=0; rate=1; prestigeLevel+=1; prestigeBurst(); updateUI();
+    alert('Prestige activated! x'+multiplier()+' multiplier!');
+  } else alert('Need 500 Robux to prestige!');
+});
+
+updateUI();
+</script>
+
+</body>
+</html>
